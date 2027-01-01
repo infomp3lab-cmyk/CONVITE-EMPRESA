@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portaria</title><link rel="stylesheet" href="styles.css"></head>
+<body class="porta">
+<form id="login"><h1>Portaria</h1><label>PIN da Portaria<input id="pin" type="password" inputmode="numeric" maxlength="6" required></label><button>Entrar</button></form>
+<div id="painel" hidden><h2 id="tit"></h2><div class="cd" id="stats"></div><button id="cam">Ler QR Code</button><div id="reader"></div>
+<label>Procurar por nome ou código<input id="q" type="search"></label><div id="res"></div></div>
+<div id="tela" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const id=new URLSearchParams(location.search).get('e');
+let pin='',lista=[],busy=false,audio,scan;
+const call=code=>rpc('portaria',{p_id:id,p_pin:pin,p_codigo:code||null});
+function beep(ok){const o=audio.createOscillator();o.frequency.value=ok?1200:220;o.connect(audio.destination);o.start();o.stop(audio.currentTime+(ok?.15:.6))}
+function render(r){
+  lista=r.lista;$('#tit').textContent=r.titulo;
+  const sum=a=>a.reduce((n,g)=>n+g.total_pessoas,0),t=sum(lista),j=sum(lista.filter(g=>g.status_checkin));
+  $('#stats').innerHTML=[['Esperados',t],['Entraram',j],['Faltam',t-j]].map(([l,n])=>`<div><b>${n}</b>${l}</div>`).join('');
+  search();
+}
+function search(){
+  const q=$('#q').value.trim().toLowerCase();
+  $('#res').innerHTML=q?lista.filter(g=>(g.nome_convidado+' '+g.codigo_convite).toLowerCase().includes(q)).slice(0,20).map(g=>`<button data-c="${esc(g.codigo_convite)}">${esc(g.nome_convidado)} · ${esc(g.codigo_convite)} (${g.total_pessoas})${g.status_checkin?' ✅':''}</button>`).join(''):'';
+}
+function show(cls,html){const t=$('#tela');t.className=cls;t.innerHTML=html+'<p>Toque para continuar</p>';t.hidden=false}
+async function check(code){
+  if(busy)return;busy=true;
+  try{
+    const r=await call(code);if(r.erro)throw Error(r.erro);
+    render(r);const c=r.convite,ok=r.resultado=='ok';beep(ok);
+    if(ok)show('verde',`<h1>ACESSO AUTORIZADO</h1><h2>${esc(c.nome_convidado)}</h2><h1>ENTRAR: ${c.total_pessoas} PESSOA(S)</h1><p>${esc(c.restricoes_notas)}</p>`);
+    else if(r.resultado=='usado')show('amarelo',`<h1>CONVITE JÁ UTILIZADO às ${hora(c.hora_checkin)}!</h1><h2>${esc(c.nome_convidado)}</h2>`);
+    else show('vermelho','<h1>CONVITE INVÁLIDO</h1>');
+  }catch(x){show('vermelho',`<h1>NÃO VALIDADO</h1><p>${esc(x.message)}</p>`)}
+}
+$('#tela').onclick=()=>{$('#tela').hidden=true;busy=false};
+$('#login').onsubmit=async e=>{
+  e.preventDefault();audio=audio||new (window.AudioContext||window.webkitAudioContext)();pin=$('#pin').value;
+  try{const r=await call();if(r.erro)throw Error(r.erro);$('#login').hidden=true;$('#painel').hidden=false;render(r);
+    setInterval(async()=>{try{const n=await call();if(!n.erro)render(n)}catch{}},8000);
+  }catch(x){alert(x.message)}
+};
+$('#q').oninput=search;
+$('#res').onclick=e=>{const c=e.target.dataset.c;if(c&&confirm('Confirmar entrada?'))check(c)};
+$('#cam').onclick=async()=>{
+  try{
+    if(scan){await scan.stop();scan.clear();scan=null;$('#cam').textContent='Ler QR Code';return}
+    scan=new Html5Qrcode('reader');await scan.start({facingMode:'environment'},{fps:10,qrbox:220},check);$('#cam').textContent='Fechar câmara';
+  }catch{scan=null;alert('Não foi possível abrir a câmara. Autorize o acesso ou use a pesquisa.')}
+};
+</script></body></html>
