@@ -1,7 +1,7 @@
 // Supabase > Project Settings > API (Data API / API Keys)
 window.CFG={
-  SUPABASE_URL:'',      // ex.: https://https://qyxcbhsakcssboqjcgvl.supabase.co/rest/v1/
-  SUPABASE_ANON_KEY:''  // sb_publishable_INR3TmEOb2cBNW7-RqR_Nw_R8K9T43D
+  SUPABASE_URL:'https://qyxcbhsakcssboqjcgvl.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_INR3TmEOb2cBNW7-RqR_Nw_R8K9T43D'
 };
 async function rpc(fn,args){
   const {SUPABASE_URL:u,SUPABASE_ANON_KEY:k}=CFG;
