@@ -75,3 +75,31 @@ aside#pv{transform:translateZ(0);overflow:hidden;border-radius:28px}
 /* controlos no editor */
 .bgimg{clear:both;border-top:1px solid #e3e5ea;margin-top:12px;padding-top:12px}.bgimg>b{display:block;margin-bottom:10px}
 input[type=range]{padding:0;border:0;accent-color:#141a28}
+
+/* ===== Marca ESPA6 Eventos ===== */
+:root{--ouro:#ffc20e;--laranja:#ff9500;--preto:#0a0a0a}
+/* preloader (some sozinho aos 12 s se o JavaScript falhar) */
+#pre{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(circle at 50% 45%,#2a1c00,#000 65%);transition:opacity .5s,visibility .5s;animation:pre-fim 0s 12s forwards}
+#pre.fora{opacity:0;visibility:hidden}
+#pre img{width:min(78vw,380px);height:auto;filter:drop-shadow(0 0 22px #ffab0059)}
+#pre i{width:min(60vw,260px);height:3px;border-radius:50%;background:linear-gradient(90deg,#0000,var(--laranja),#fff3a0,var(--laranja),#0000);box-shadow:0 0 14px var(--laranja);animation:pre-luz 1.2s ease-in-out infinite alternate}
+@keyframes pre-luz{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
+@keyframes pre-fim{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#pre i{animation:none}}
+/* cabeçalho com logótipo (o logótipo tem letras brancas: fundo sempre escuro) */
+.marca{background:#000;border-bottom:2px solid;border-image:linear-gradient(90deg,#0000,var(--laranja),var(--ouro),var(--laranja),#0000) 1;padding:12px;text-align:center}
+.marca img{width:min(70vw,250px);height:auto;display:inline-block;vertical-align:middle}
+/* interface do editor e da portaria: o convite em si mantém as cores do layout */
+body.escuro{background:var(--preto);color:#f5f5f5;color-scheme:dark}
+.porta.escuro .marca{margin:-16px -16px 16px}
+.escuro #f fieldset{background:#161616;border:1px solid #2c2c2c}
+.escuro #f legend{color:var(--ouro)}
+.escuro #f input,.escuro #f select,.escuro #f textarea,.porta.escuro input{background:#0d0d0d;color:#fff;border-color:#3d3d3d}
+.escuro #f input[type=range]{accent-color:var(--ouro);background:none}
+.escuro #f button,.porta.escuro button{background:linear-gradient(180deg,#ffd21f,var(--laranja));border-color:#ffb300;color:#111}
+.escuro #f .chip,.escuro #f .card{background:#1f1f1f;color:#f5f5f5;border-color:#3d3d3d}
+.escuro #f nav .chip[aria-pressed=true]{background:var(--ouro);color:#111}
+.escuro #f [aria-pressed=true]{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro)}
+.escuro #f .blk,.escuro #f .bgimg{border-color:#2c2c2c}
+.escuro :focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+.porta.escuro .cd div{border-color:var(--ouro);background:#161616}
